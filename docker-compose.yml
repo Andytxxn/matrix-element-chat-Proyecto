@@ -56,7 +56,8 @@ services:
       - caddy_config:/config
 
   synapse-admin:
-    image: awesometechnologies/synapse-admin:0.11.4
+    # Ketesa: versión mantenida de Synapse Admin (la original 0.11.4 se recargaba en bucle)
+    image: etkecc/ketesa:v1.5.2
     restart: unless-stopped
 
   dozzle:

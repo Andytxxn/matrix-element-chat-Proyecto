@@ -15,7 +15,7 @@ Proyecto de Computación en la Nube.
 - **PostgreSQL**: base de datos
 - **Element Web**: cliente web para chatear, con la marca **KiKiTalk** (logo, fondos y paleta propia). La configuración se genera al iniciar desde `.env`
 - **Caddy**: proxy inverso con HTTPS automático y distribución de certificado local (`/cert`)
-- **Synapse Admin**: panel web de administración de usuarios, salas y multimedia
+- **Synapse Admin (Ketesa)**: panel web de administración de usuarios, salas y multimedia. Ketesa es la versión mantenida de Synapse Admin
 - **Dozzle**: visor en tiempo real de logs y métricas (CPU/RAM) de los contenedores, protegido con usuario y contraseña
 
 ## Despliegue en Windows (Automatizado con `setup.ps1`)
@@ -118,7 +118,7 @@ El repositorio incluye un *Blueprint* (`render.yaml`) que crea 4 cosas en Render
 | `kikitalk-db` | Base de datos PostgreSQL (usuarios, salas y mensajes) |
 | `kikitalk-synapse` | Servidor Matrix (Docker, `render/synapse/`) |
 | `kikitalk-chat` | Element con la marca KiKiTalk, como sitio estático (`render/build-element.sh`) |
-| `kikitalk-admin` | Synapse Admin, panel para gestionar usuarios, salas y multimedia (`render/build-admin.sh`) |
+| `kikitalk-admin` | Synapse Admin (Ketesa), panel para gestionar usuarios, salas y multimedia (`render/build-admin.sh`) |
 
 En Render no hacen falta Caddy ni el certificado local: Render da HTTPS con certificado válido. Dozzle se queda solo para el despliegue local (necesita acceso a Docker, que Render no da); en la nube, los logs y el uso de CPU/RAM se ven en las pestañas *Logs* y *Metrics* de cada servicio.
 

@@ -22,7 +22,7 @@
 
 admin.{$ELEMENT_DOMAIN} {
 	tls internal
-	reverse_proxy synapse-admin:80
+	reverse_proxy synapse-admin:8080
 }
 
 logs.{$ELEMENT_DOMAIN} {
