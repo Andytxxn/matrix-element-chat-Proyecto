@@ -164,3 +164,8 @@
   background: linear-gradient(145deg, var(--kk-raspberry), var(--kk-lipstick)) !important;
   box-shadow: 0 8px 20px rgba(140, 0, 55, 0.25);
 }
+
+/* Pantalla de bienvenida (sobre fondo blanco): logo con letras oscuras */
+.mx_DefaultWelcome_logo img {
+  content: url("kikitalk-logo.svg");
+}

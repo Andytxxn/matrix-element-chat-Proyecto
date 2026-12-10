@@ -16,6 +16,10 @@ cp "$HERE/kikitalk.css" "$WEBROOT/kikitalk/kikitalk.css"
 if ! grep -q 'kikitalk/kikitalk.css' "$WEBROOT/index.html"; then
   sed -i 's|</head>|<link rel="stylesheet" href="kikitalk/kikitalk.css"></head>|' "$WEBROOT/index.html"
 fi
+# Usar la versión web también en celulares (antes de que cargue Element)
+if ! grep -q 'kikitalk/kikitalk-mobile.js' "$WEBROOT/index.html"; then
+  sed -i 's|</head>|<script src="kikitalk/kikitalk-mobile.js"></script></head>|' "$WEBROOT/index.html"
+fi
 
 # 3. Nombre de la app en la pestaña del navegador y al instalarla
 sed -i \
