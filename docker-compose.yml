@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine # versión mayor fija
     restart: unless-stopped
     environment:
       POSTGRES_USER: synapse
@@ -17,7 +17,7 @@ services:
       start_period: 30s
 
   synapse:
-    image: matrixdotorg/synapse:latest
+    image: matrixdotorg/synapse:v1.167.0
     restart: unless-stopped
     depends_on:
       postgres:
@@ -28,17 +28,16 @@ services:
       - ./data/synapse:/data
 
   element:
-    image: vectorim/element-web:latest
+    # Imagen propia: Element v1.12.36 + marca KiKiTalk (ver element/Dockerfile)
+    build: ./element
+    image: kikitalk-element:v1.12.36
     user: "0:0"
     restart: unless-stopped
     environment:
       MATRIX_DOMAIN: ${MATRIX_DOMAIN}
-    volumes:
-      - ./element/config.template.json:/app/config.template.json:ro
-      - ./element/init-config.sh:/docker-entrypoint.d/17-init-config.sh:ro
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2-alpine # versión mayor fija
     restart: unless-stopped
     depends_on:
       - synapse
@@ -49,17 +48,19 @@ services:
     environment:
       MATRIX_DOMAIN: ${MATRIX_DOMAIN}
       ELEMENT_DOMAIN: ${ELEMENT_DOMAIN}
+      LOGS_USER: ${LOGS_USER:-admin}
+      LOGS_PASSWORD_HASH: ${LOGS_PASSWORD_HASH:?Falta LOGS_PASSWORD_HASH en .env (contraseña del panel de logs)}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
 
   synapse-admin:
-    image: awesometechnologies/synapse-admin:latest
+    image: awesometechnologies/synapse-admin:0.11.4
     restart: unless-stopped
 
   dozzle:
-    image: amir20/dozzle:latest
+    image: amir20/dozzle:v11.6.1
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

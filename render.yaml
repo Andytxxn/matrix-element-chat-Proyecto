@@ -1,0 +1,55 @@
+# Blueprint de Render para KiKiTalk (Matrix + Element).
+# En Render: New > Blueprint > elige este repositorio. Ver README, sección "Despliegue en Render".
+databases:
+  - name: kikitalk-db
+    plan: free
+    databaseName: synapse
+    user: synapse
+
+services:
+  # Servidor Matrix (Synapse)
+  - type: web
+    name: kikitalk-synapse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./render/synapse/Dockerfile
+    dockerContext: ./render/synapse
+    healthCheckPath: /health
+    envVars:
+      - key: POSTGRES_HOST
+        fromDatabase: { name: kikitalk-db, property: host }
+      - key: POSTGRES_PORT
+        fromDatabase: { name: kikitalk-db, property: port }
+      - key: POSTGRES_USER
+        fromDatabase: { name: kikitalk-db, property: user }
+      - key: POSTGRES_PASSWORD
+        fromDatabase: { name: kikitalk-db, property: password }
+      - key: POSTGRES_DB
+        fromDatabase: { name: kikitalk-db, property: database }
+      - key: SYNAPSE_SECRET_SEED
+        generateValue: true
+      - key: ENABLE_REGISTRATION
+        value: "true"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false # Render te la pide al crear el Blueprint
+
+  # Cliente web (Element con la marca KiKiTalk) como sitio estático
+  - type: web
+    name: kikitalk-chat
+    runtime: static
+    buildCommand: sh render/build-element.sh
+    staticPublishPath: ./dist
+    envVars:
+      - key: HOMESERVER_URL
+        value: https://kikitalk-synapse.onrender.com # cámbiala si Render le da otra URL a Synapse
+      - key: ELEMENT_VERSION
+        value: v1.12.36
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

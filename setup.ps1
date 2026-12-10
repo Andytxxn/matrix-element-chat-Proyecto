@@ -1,7 +1,7 @@
-﻿# setup.ps1 - Despliegue automático de Matrix + Element + Admin + Dozzle
+﻿# setup.ps1 - Despliegue automático de KiKiTalk (Matrix + Element + Admin + Dozzle)
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== Asistente de despliegue: Matrix + Element ===" -ForegroundColor Cyan
+Write-Host "=== Asistente de despliegue: KiKiTalk (Matrix + Element) ===" -ForegroundColor Cyan
 
 # 1. Verificar que Docker Desktop esté corriendo
 docker info *> $null
@@ -23,22 +23,45 @@ else {
     $elementDomain = "chat.$ip.nip.io"
 }
 
-# 3. Crear o actualizar .env conservando la contraseña de PostgreSQL
+# 3. Crear o actualizar .env conservando contraseñas
+$pgPass = $null; $logsUser = $null; $logsHash = $null
 if (Test-Path ".env") {
     $envContent = Get-Content ".env"
-    $pgPass = ($envContent | Where-Object { $_ -match "^POSTGRES_PASSWORD=" }) -replace "^POSTGRES_PASSWORD=", ""
-    Write-Host "Archivo .env detectado. Actualizando dominios y conservando contraseña..." -ForegroundColor Cyan
+    $pgPass   = ($envContent | Where-Object { $_ -match "^POSTGRES_PASSWORD=" }) -replace "^POSTGRES_PASSWORD=", ""
+    $logsUser = ($envContent | Where-Object { $_ -match "^LOGS_USER=" }) -replace "^LOGS_USER=", ""
+    $hashLine = $envContent | Where-Object { $_ -match "^LOGS_PASSWORD_HASH=" } | Select-Object -First 1
+    if ($hashLine) { $logsHash = ($hashLine -replace "^LOGS_PASSWORD_HASH=", "").Trim("'") }
+    Write-Host "Archivo .env detectado. Actualizando dominios y conservando contraseñas..." -ForegroundColor Cyan
 }
-else {
+if ([string]::IsNullOrWhiteSpace($pgPass)) {
     $pgPass = Read-Host "Ingresa una contraseña para PostgreSQL (Enter para usar 'supersecreto123')"
     if ([string]::IsNullOrWhiteSpace($pgPass)) { $pgPass = "supersecreto123" }
 }
+if ([string]::IsNullOrWhiteSpace($logsUser)) { $logsUser = "admin" }
 
-@"
+# Contraseña del panel de logs (Dozzle). Caddy guarda solo su hash.
+$logsPassNueva = $null
+if ([string]::IsNullOrWhiteSpace($logsHash)) {
+    $logsPassNueva = Read-Host "Contraseña para el panel de logs (Enter para generar una al azar)"
+    if ([string]::IsNullOrWhiteSpace($logsPassNueva)) {
+        $logsPassNueva = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 14 | ForEach-Object { [char]$_ })
+    }
+    $logsHash = (docker run --rm caddy:2-alpine caddy hash-password --plaintext "$logsPassNueva" | Select-Object -Last 1).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $logsHash.StartsWith('$2')) {
+        Write-Host "Error: no se pudo generar el hash de la contraseña de logs." -ForegroundColor Red
+        exit 1
+    }
+}
+
+# Se escribe sin BOM para que Docker Compose lea bien la primera línea.
+$envText = @"
 MATRIX_DOMAIN=$matrixDomain
 ELEMENT_DOMAIN=$elementDomain
 POSTGRES_PASSWORD=$pgPass
-"@ | Set-Content ".env" -Encoding UTF8
+LOGS_USER=$logsUser
+LOGS_PASSWORD_HASH='$logsHash'
+"@
+[System.IO.File]::WriteAllText((Join-Path (Get-Location) ".env"), $envText + "`n", (New-Object System.Text.UTF8Encoding $false))
 
 # 4. Generar y configurar homeserver.yaml solo si es la primera vez
 $primeraVez = -not (Test-Path "data/synapse/homeserver.yaml")
@@ -78,9 +101,9 @@ if ($matrixDomain -ne "matrix.localhost") {
     }
 }
 
-# 6. Levantar / recrear todos los contenedores
-Write-Host "Levantando servicios con Docker Compose..." -ForegroundColor Cyan
-docker compose up -d --force-recreate
+# 6. Construir la imagen de Element (KiKiTalk) y levantar / recrear todos los contenedores
+Write-Host "Construyendo y levantando servicios con Docker Compose..." -ForegroundColor Cyan
+docker compose up -d --build --force-recreate
 
 # 7. Resumen de accesos
 Write-Host "`n¡Plataforma desplegada con éxito!" -ForegroundColor Green
@@ -89,8 +112,13 @@ Write-Host "  Chat (Element):     https://$elementDomain"
 Write-Host "  Certificado (/cert): https://$elementDomain/cert"
 Write-Host "  Panel Admin:        https://admin.$elementDomain"
 Write-Host "    (Homeserver URL): https://$matrixDomain"
-Write-Host "  Logs (Dozzle):      https://logs.$elementDomain"
+Write-Host "  Logs (Dozzle):      https://logs.$elementDomain  (usuario: $logsUser)"
 Write-Host "--------------------------------------------------"
+
+if ($logsPassNueva) {
+    Write-Host "`nContraseña del panel de logs: $logsPassNueva" -ForegroundColor Yellow
+    Write-Host "Guárdala: no se vuelve a mostrar (en .env solo queda su hash)."
+}
 
 if ($primeraVez) {
     Write-Host "`nTip: Para crear tu usuario administrador de Synapse Admin, ejecuta:" -ForegroundColor Yellow
