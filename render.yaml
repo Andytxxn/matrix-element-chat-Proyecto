@@ -53,3 +53,22 @@ services:
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
+
+  # Panel de administración (Synapse Admin) como sitio estático
+  - type: web
+    name: kikitalk-admin
+    runtime: static
+    buildCommand: sh render/build-admin.sh
+    staticPublishPath: ./dist-admin
+    envVars:
+      - key: HOMESERVER_URL
+        value: https://kikitalk-synapse.onrender.com # la misma URL que usa kikitalk-chat
+      - key: SYNAPSE_ADMIN_VERSION
+        value: "0.11.4"
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

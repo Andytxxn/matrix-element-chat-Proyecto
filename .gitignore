@@ -4,6 +4,7 @@ data/
 backups/
 element/config.json
 dist/
+dist-admin/
 *.crt
 
 # Sistema / editores

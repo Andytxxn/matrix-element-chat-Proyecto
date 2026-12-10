@@ -111,23 +111,25 @@ Para instalarlo en cualquier PC o celular conectado a la red:
 
 ## Despliegue en la nube (Render)
 
-El repositorio incluye un *Blueprint* (`render.yaml`) que crea 3 cosas en Render, todas en el plan gratis:
+El repositorio incluye un *Blueprint* (`render.yaml`) que crea 4 cosas en Render, todas en el plan gratis:
 
 | Servicio | Qué es |
 |---|---|
 | `kikitalk-db` | Base de datos PostgreSQL (usuarios, salas y mensajes) |
 | `kikitalk-synapse` | Servidor Matrix (Docker, `render/synapse/`) |
 | `kikitalk-chat` | Element con la marca KiKiTalk, como sitio estático (`render/build-element.sh`) |
+| `kikitalk-admin` | Synapse Admin, panel para gestionar usuarios, salas y multimedia (`render/build-admin.sh`) |
 
-En Render no hacen falta Caddy ni el certificado local: Render da HTTPS con certificado válido. Dozzle y Synapse Admin se quedan solo para el despliegue local (Render no da acceso a Docker).
+En Render no hacen falta Caddy ni el certificado local: Render da HTTPS con certificado válido. Dozzle se queda solo para el despliegue local (necesita acceso a Docker, que Render no da); en la nube, los logs y el uso de CPU/RAM se ven en las pestañas *Logs* y *Metrics* de cada servicio.
 
 **Pasos:**
 1. Crea una cuenta en [render.com](https://render.com) y conecta tu GitHub.
 2. **New → Blueprint** → elige este repositorio → **Apply**.
 3. Render te pide `ADMIN_PASSWORD`: es la contraseña del usuario administrador `admin` que se crea solo al primer arranque.
-4. Espera a que los 3 servicios terminen (Synapse tarda unos minutos la primera vez).
+4. Espera a que los servicios terminen (Synapse tarda unos minutos la primera vez).
 5. Revisa la URL que Render le dio a **kikitalk-synapse** (arriba, en su página). Si **no** es `https://kikitalk-synapse.onrender.com` (pasa si el nombre ya estaba ocupado), ve a **kikitalk-chat → Environment**, cambia `HOMESERVER_URL` por la URL real y haz **Manual Deploy**.
 6. Abre la URL de **kikitalk-chat**, crea una cuenta y a chatear.
+7. Para administrar, abre la URL de **kikitalk-admin** y entra con `admin` y la contraseña de `ADMIN_PASSWORD`. (Si cambiaste `HOMESERVER_URL` en el paso 5, cámbiala también en **kikitalk-admin**.)
 
 **Límites del plan gratis (conviene contarlos en el informe):**
 - Los servicios se duermen tras 15 minutos sin uso; la primera visita después tarda ~1 minuto en despertar.
