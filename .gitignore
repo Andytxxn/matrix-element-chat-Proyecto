@@ -3,6 +3,7 @@
 data/
 backups/
 element/config.json
+dist/
 *.crt
 
 # Sistema / editores

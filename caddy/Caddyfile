@@ -27,5 +27,9 @@ admin.{$ELEMENT_DOMAIN} {
 
 logs.{$ELEMENT_DOMAIN} {
 	tls internal
+	# Usuario y contraseña para ver los logs (se definen en .env)
+	basic_auth {
+		{$LOGS_USER} {$LOGS_PASSWORD_HASH}
+	}
 	reverse_proxy dozzle:8080
 }

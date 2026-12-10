@@ -1,12 +1,113 @@
 {
   "default_server_config": {
     "m.homeserver": {
-      "base_url": "https://__MATRIX_DOMAIN__",
-      "server_name": "matrix.localhost"
+      "base_url": "__HOMESERVER_URL__",
+      "server_name": "__SERVER_NAME__"
     }
   },
   "disable_custom_urls": true,
   "disable_guests": true,
-  "brand": "MiChat",
-  "default_theme": "light"
+  "brand": "KiKiTalk",
+  "branding": {
+    "auth_header_logo_url": "kikitalk/kikitalk-logo-light.svg",
+    "welcome_background_url": "kikitalk/bg-login.svg",
+    "auth_footer_links": [
+      {
+        "text": "Proyecto de Computación en la Nube",
+        "url": "https://github.com/Andytxxn/matrix-element-chat-Proyecto"
+      }
+    ]
+  },
+  "default_theme": "custom-KiKiTalk",
+  "setting_defaults": {
+    "use_system_theme": false,
+    "custom_themes": [
+      {
+        "name": "KiKiTalk",
+        "is_dark": false,
+        "colors": {
+          "accent-color": "#8C0037",
+          "primary-color": "#8C0037",
+          "warning-color": "#C2185B",
+          "sidebar-color": "#8C0037",
+          "roomlist-background-color": "#FFF3D1",
+          "roomlist-text-color": "#4A001D",
+          "roomlist-text-secondary-color": "#7A5563",
+          "roomlist-highlights-color": "#FFCD7C",
+          "roomlist-separator-color": "#F3DFA8",
+          "timeline-background-color": "#FFFADA",
+          "timeline-text-color": "#2A0A18",
+          "timeline-text-secondary-color": "#7A5563",
+          "timeline-highlights-color": "#FFE9B8",
+          "username-colors": [
+            "#8C0037",
+            "#E94584",
+            "#B86E00",
+            "#C2185B",
+            "#A8326E",
+            "#D06A00",
+            "#6E1F4A",
+            "#E0336F"
+          ],
+          "avatar-background-colors": [
+            "#8C0037",
+            "#E94584",
+            "#EF9300"
+          ]
+        },
+        "compound": {
+          "--cpd-color-theme-bg": "#FFFDF2",
+          "--cpd-color-green-100": "#FFF5F8",
+          "--cpd-color-green-200": "#FFE8EF",
+          "--cpd-color-green-300": "#FDD5E2",
+          "--cpd-color-green-400": "#FBC0D3",
+          "--cpd-color-green-500": "#F59AB8",
+          "--cpd-color-green-600": "#EE79A0",
+          "--cpd-color-green-700": "#E94584",
+          "--cpd-color-green-800": "#D12F6E",
+          "--cpd-color-green-900": "#8C0037",
+          "--cpd-color-green-1000": "#74002D",
+          "--cpd-color-green-1100": "#5E0025",
+          "--cpd-color-green-1200": "#4A001D",
+          "--cpd-color-green-1300": "#360015",
+          "--cpd-color-green-1400": "#24000E",
+          "--cpd-color-gray-100": "#FFFDF5",
+          "--cpd-color-gray-200": "#FFF9E6",
+          "--cpd-color-gray-300": "#FFF3D1",
+          "--cpd-color-gray-400": "#FBE9C0",
+          "--cpd-color-gray-500": "#EBD9B4",
+          "--cpd-color-gray-600": "#D8C3A0",
+          "--cpd-color-gray-700": "#B89C8C",
+          "--cpd-color-gray-800": "#9C7E86",
+          "--cpd-color-gray-900": "#6E4A57",
+          "--cpd-color-gray-1000": "#5A3845",
+          "--cpd-color-gray-1100": "#4A2A37",
+          "--cpd-color-gray-1200": "#3D1F2C",
+          "--cpd-color-gray-1300": "#301722",
+          "--cpd-color-gray-1400": "#2A0A18",
+          "--cpd-color-bg-action-primary-rest": "#8C0037",
+          "--cpd-color-bg-action-primary-hovered": "#74002D",
+          "--cpd-color-bg-action-primary-pressed": "#5E0025",
+          "--cpd-color-border-focused": "#EF9300",
+          "--cpd-color-text-link-external": "#C2185B",
+          "--cpd-color-text-decorative-1": "#8C0037",
+          "--cpd-color-text-decorative-2": "#E94584",
+          "--cpd-color-text-decorative-3": "#B86E00",
+          "--cpd-color-text-decorative-4": "#C2185B",
+          "--cpd-color-text-decorative-5": "#A8326E",
+          "--cpd-color-text-decorative-6": "#D06A00",
+          "--cpd-color-gradient-action-stop1": "#8C0037",
+          "--cpd-color-gradient-action-stop2": "#C2185B",
+          "--cpd-color-gradient-action-stop3": "#E94584",
+          "--cpd-color-gradient-action-stop4": "#EF9300",
+          "--cpd-color-bg-decorative-1": "#FDD5E2",
+          "--cpd-color-bg-decorative-2": "#FFE9C2",
+          "--cpd-color-bg-decorative-3": "#FBC0D3",
+          "--cpd-color-bg-decorative-4": "#FFE0A8",
+          "--cpd-color-bg-decorative-5": "#F9D2E0",
+          "--cpd-color-bg-decorative-6": "#FFE3B3"
+        }
+      }
+    ]
+  }
 }
