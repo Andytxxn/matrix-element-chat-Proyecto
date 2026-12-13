@@ -1,4 +1,4 @@
-﻿# setup.ps1 - Despliegue automático de KiKiTalk (Matrix + Element + Admin + Dozzle)
+# setup.ps1 - Despliegue automático de KiKiTalk (Matrix + Element + Admin + Dozzle)
 $ErrorActionPreference = "Stop"
 
 Write-Host "=== Asistente de despliegue: KiKiTalk (Matrix + Element) ===" -ForegroundColor Cyan
@@ -68,6 +68,10 @@ $primeraVez = -not (Test-Path "data/synapse/homeserver.yaml")
 if ($primeraVez) {
     Write-Host "Primera ejecución detectada. Generando configuración de Synapse..." -ForegroundColor Yellow
     docker compose run --rm --no-deps -e SYNAPSE_SERVER_NAME=matrix.localhost -e SYNAPSE_REPORT_STATS=no synapse generate
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Error: no se pudo generar la configuración inicial de Synapse." -ForegroundColor Red
+        exit 1
+    }
 
     $yamlPath = "data/synapse/homeserver.yaml"
     $yaml = Get-Content $yamlPath -Raw
@@ -104,6 +108,10 @@ if ($matrixDomain -ne "matrix.localhost") {
 # 6. Construir la imagen de Element (KiKiTalk) y levantar / recrear todos los contenedores
 Write-Host "Construyendo y levantando servicios con Docker Compose..." -ForegroundColor Cyan
 docker compose up -d --build --force-recreate
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Error: Docker Compose falló al construir o levantar los servicios." -ForegroundColor Red
+    exit 1
+}
 
 # 7. Resumen de accesos
 Write-Host "`n¡Plataforma desplegada con éxito!" -ForegroundColor Green
